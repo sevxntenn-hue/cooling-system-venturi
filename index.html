@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reparto Corse - Venturi-Core Dashboard</title>
     <style>
-        :root { --accent: #FF5722; --bg: #0a0b0c; --card: #141619; --safe: #4CAF50; }
+        :root { --accent: #FF5722; --bg: #0a0b0c; --card: #141619; }
         body { background: var(--bg); color: #cfd8dc; font-family: 'Segoe UI', sans-serif; margin: 0; display: flex; }
         .sidebar { width: 220px; background: #000; height: 100vh; padding: 25px; border-right: 1px solid #222; position: fixed; }
         .content { margin-left: 270px; padding: 40px; width: calc(100% - 270px); }
@@ -16,7 +16,7 @@
         .label { display: block; font-size: 0.75rem; color: #666; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
         .value { font-size: 1.8rem; font-weight: bold; color: #fff; }
         input[type=range] { width: 100%; cursor: pointer; accent-color: var(--accent); margin: 20px 0; }
-        .status-tag { padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; }
+        .status-tag { padding: 4px 12px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; display: inline-block; margin-top: 10px; }
     </style>
 </head>
 <body>
@@ -27,91 +27,77 @@
             Lead Designer: Malick Kone<br>
             Platform: Jog Big Bore AC
         </p>
-        <nav style="margin-top:50px;">
-            <p style="color:var(--accent); font-size:0.7rem;">SYSTEM STATUS: ONLINE</p>
-        </nav>
+        <div style="margin-top:50px; border-top: 1px solid #222; pt-20px;">
+            <p style="color:var(--accent); font-size:0.7rem; letter-spacing:1px;">R&D STAGE: SIMULATION</p>
+        </div>
     </div>
 
     <div class="content">
         <header>
             <h1>DASHBOARD TELEMETRIA</h1>
-            <p style="color:#666; font-size: 1.1rem;">Analisi fluidodinamica e gestione termica in tempo reale</p>
+            <p style="color:#666; font-size: 1.1rem;">Calcolo dinamico portate d'acqua e autonomia operativa</p>
         </header>
 
         <section class="card">
-            <h2>01. SIMULATORE DINAMICO</h2>
-            <p>Regola la velocità per osservare la risposta del sistema Venturi e la stabilizzazione termica.</p>
+            <h2>01. SIMULATORE VELOCITÀ DINAMICA</h2>
+            <p>Utilizza il selettore per simulare la velocità di crociera e calcolare il consumo di acqua distillata generato dall'effetto Venturi.</p>
             
             <input type="range" id="speedRange" min="0" max="140" value="0">
             
             <div class="grid">
                 <div class="stat">
-                    <span class="label">Velocità Veicolo</span>
+                    <span class="label">Velocità Simulazione</span>
                     <span id="v-val" class="value" style="color:var(--accent);">0 km/h</span>
                 </div>
                 <div class="stat">
-                    <span class="label">Temperatura Testa (Stima)</span>
-                    <span id="t-val" class="value" style="color:var(--safe);">60°C</span>
-                </div>
-                <div class="stat">
-                    <span class="label">Flusso Nebulizzazione</span>
+                    <span class="label">Consumo Stimato</span>
                     <span id="c-val" class="value">0.0 ml/min</span>
                 </div>
                 <div class="stat">
-                    <span class="label">Stato Sistema</span>
-                    <span id="s-val" class="status-tag" style="background:rgba(76,175,80,0.1); color:var(--safe);">STANDBY</span>
+                    <span class="label">Autonomia (Tank 750ml)</span>
+                    <span id="a-val" class="value">-- min</span>
                 </div>
             </div>
+            
+            <div id="s-val" class="status-tag" style="background:rgba(76,175,80,0.1); color:#4CAF50;">SISTEMA IN STANDBY</div>
         </section>
 
         <section class="card" style="border-left-color: #444;">
-            <h2>02. SPECIFICHE TECNICHE</h2>
-            <div class="grid" style="grid-template-columns: 1fr;">
-                <p style="color:#999; margin:0;">
-                    • <strong>Cut-off:</strong> Attivazione automatica > 40 km/h.<br>
-                    • <strong>Target Termico:</strong> 95°C - 105°C in regime di massimo carico.<br>
-                    • <strong>Capacità Serbatoio:</strong> 750ml (Acqua Distillata).
-                </p>
-            </div>
+            <h2>02. LOGICA DI ATTIVAZIONE</h2>
+            <p style="color:#999; margin:0; font-size: 0.9rem; line-height: 1.6;">
+                Il sistema è tarato per innescare la nebulizzazione solo sopra i <strong>40 km/h</strong>. <br>
+                Sotto questa soglia, la pressione statica nel condotto Venturi è considerata insufficiente per una nebulizzazione efficace, mantenendo il sistema in modalità conservativa.
+            </p>
         </section>
     </div>
 
     <script>
         const slider = document.getElementById('speedRange');
         const vVal = document.getElementById('v-val');
-        const tVal = document.getElementById('t-val');
         const cVal = document.getElementById('c-val');
+        const aVal = document.getElementById('a-val');
         const sVal = document.getElementById('s-val');
 
         slider.oninput = function() {
             let v = parseInt(this.value);
-            
-            // 1. Aggiorna Velocità
             vVal.innerText = v + " km/h";
 
-            // 2. Calcolo Temperatura Simulata
-            // Base 60°C, sale con velocità, ma il Venturi la mitiga dopo i 40 km/h
-            let tempBase = 60 + (v * 0.6); 
-            let raffreddamento = v > 40 ? (v - 40) * 0.25 : 0;
-            let tempFinale = tempBase - raffreddamento;
-            
-            tVal.innerText = tempFinale.toFixed(0) + "°C";
-
-            // Colore Temperatura
-            if (tempFinale > 110) { tVal.style.color = "#ff5252"; } 
-            else if (tempFinale > 85) { tVal.style.color = "#FF5722"; } 
-            else { tVal.style.color = "#4CAF50"; }
-
-            // 3. Logica Consumo e Stato
             if (v > 40) {
+                // Calcolo consumo basato su curva Venturi semplificata
                 let consumo = (v * 0.18).toFixed(1);
+                let autonomia = (750 / consumo).toFixed(0);
+                
                 cVal.innerText = consumo + " ml/min";
-                sVal.innerText = "ATTIVO (NEBULIZZAZIONE)";
+                aVal.innerText = autonomia + " min";
+                
+                sVal.innerText = "SISTEMA ATTIVO: NEBULIZZAZIONE IN CORSO";
                 sVal.style.color = "#FF5722";
                 sVal.style.background = "rgba(255,87,34,0.1)";
             } else {
                 cVal.innerText = "0.0 ml/min";
-                sVal.innerText = "STANDBY";
+                aVal.innerText = "-- min";
+                
+                sVal.innerText = "SISTEMA IN STANDBY";
                 sVal.style.color = "#4CAF50";
                 sVal.style.background = "rgba(76,175,80,0.1)";
             }
