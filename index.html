@@ -2,110 +2,119 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <title>Reparto Corse - Dashboard Venturi-Core</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reparto Corse - Venturi-Core Dashboard</title>
     <style>
-        :root { --accent: #FF5722; --bg: #0a0b0c; --card: #141619; }
-        body { background: var(--bg); color: #cfd8dc; font-family: sans-serif; margin: 0; display: flex; }
-        .sidebar { width: 200px; background: #000; height: 100vh; padding: 20px; border-right: 1px solid #222; position: fixed; }
-        .content { margin-left: 240px; padding: 40px; width: 100%; }
-        .card { background: var(--card); padding: 25px; border-radius: 4px; border-left: 4px solid var(--accent); margin-bottom: 20px; }
-        h1 { color: #fff; font-size: 2.5rem; margin: 0; }
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
-        .stat { background: #1d2025; padding: 15px; border-radius: 4px; }
-        .label { display: block; font-size: 0.7rem; color: #666; text-transform: uppercase; }
-        .value { font-size: 1.5rem; font-weight: bold; color: var(--accent); }
-        input[type=range] { width: 100%; cursor: pointer; accent-color: var(--accent); }
+        :root { --accent: #FF5722; --bg: #0a0b0c; --card: #141619; --safe: #4CAF50; }
+        body { background: var(--bg); color: #cfd8dc; font-family: 'Segoe UI', sans-serif; margin: 0; display: flex; }
+        .sidebar { width: 220px; background: #000; height: 100vh; padding: 25px; border-right: 1px solid #222; position: fixed; }
+        .content { margin-left: 270px; padding: 40px; width: calc(100% - 270px); }
+        .card { background: var(--card); padding: 30px; border-radius: 8px; border-left: 5px solid var(--accent); margin-bottom: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        h1 { color: #fff; font-size: 2.8rem; margin: 0; letter-spacing: -1px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 25px; }
+        .stat { background: #1d2025; padding: 20px; border-radius: 6px; border: 1px solid #2a2d33; }
+        .label { display: block; font-size: 0.75rem; color: #666; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+        .value { font-size: 1.8rem; font-weight: bold; color: #fff; }
+        input[type=range] { width: 100%; cursor: pointer; accent-color: var(--accent); margin: 20px 0; }
+        .status-tag { padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: bold; }
     </style>
 </head>
 <body>
     <div class="sidebar">
-        <div style="color:var(--accent); font-weight:bold; letter-spacing:2px;">R&D PHASE</div>
-        <p style="font-size:0.8rem; margin-top:40px; color:#444;">JOG AC PROJECT<br>ZERO-DETONATION</p>
+        <div style="color:var(--accent); font-weight:bold; letter-spacing:3px; font-size: 1.2rem;">REPARTO CORSE</div>
+        <p style="font-size:0.85rem; margin-top:40px; color:#555; line-height:1.6;">
+            <strong>PROJECT: VENTURI-CORE</strong><br>
+            Lead Designer: Malick Kone<br>
+            Platform: Jog Big Bore AC
+        </p>
+        <nav style="margin-top:50px;">
+            <p style="color:var(--accent); font-size:0.7rem;">SYSTEM STATUS: ONLINE</p>
+        </nav>
     </div>
 
     <div class="content">
         <header>
-            <h1>VENTURI-CORE DASHBOARD</h1>
-            <p style="color:#666;">Sistema di Raffreddamento Evaporativo Passivo</p>
+            <h1>DASHBOARD TELEMETRIA</h1>
+            <p style="color:#666; font-size: 1.1rem;">Analisi fluidodinamica e gestione termica in tempo reale</p>
         </header>
 
         <section class="card">
-            <h2>01. SIMULATORE TEST DINAMICO</h2>
-            <p>Muovi lo slider per simulare la velocità del Jog e calcolare l'aspirazione dell'acqua distillata.</p>
-            <input type="range" id="speed" min="0" max="140" value="0">
+            <h2>01. SIMULATORE DINAMICO</h2>
+            <p>Regola la velocità per osservare la risposta del sistema Venturi e la stabilizzazione termica.</p>
+            
+            <input type="range" id="speedRange" min="0" max="140" value="0">
             
             <div class="grid">
                 <div class="stat">
-                    <span class="label">Velocità Attuale</span>
-                    <span id="v-val" class="value">0 km/h</span>
+                    <span class="label">Velocità Veicolo</span>
+                    <span id="v-val" class="value" style="color:var(--accent);">0 km/h</span>
                 </div>
                 <div class="stat">
-                    <span class="label">Consumo Distillata</span>
-                    <span id="c-val" class="value">0 ml/min</span>
+                    <span class="label">Temperatura Testa (Stima)</span>
+                    <span id="t-val" class="value" style="color:var(--safe);">60°C</span>
                 </div>
                 <div class="stat">
-                    <div class="label">Autonomia (Pieno 750ml)</div>
-                    <span id="a-val" class="value">-- min</span>
+                    <span class="label">Flusso Nebulizzazione</span>
+                    <span id="c-val" class="value">0.0 ml/min</span>
                 </div>
                 <div class="stat">
-                    <div class="label">Stato Sistema</div>
-                    <span id="s-val" class="value" style="color:#4CAF50;">STANDBY</span>
+                    <span class="label">Stato Sistema</span>
+                    <span id="s-val" class="status-tag" style="background:rgba(76,175,80,0.1); color:var(--safe);">STANDBY</span>
                 </div>
             </div>
         </section>
-<div class="grid">
-    <div class="stat">
-        <div class="label">Temperatura Testa (Stima)</div>
-        <span id="t-val" class="value" style="color:#4CAF50;">60°C</span>
-    </div>
-</div>
 
-<script>
-    // Aggiungi questo dentro la funzione s.oninput:
-    let temp = 60 + (v * 0.5); // Simulazione: la temp sale con la velocità
-    const tVal = document.getElementById('t-val');
-    tVal.innerText = temp.toFixed(0) + "°C";
-
-    if (temp > 110) {
-        tVal.style.color = "#ff0000"; // Allarme rosso
-    } else if (temp > 85) {
-        tVal.style.color = "#FF5722"; // Arancio operativo
-    } else {
-        tVal.style.color = "#4CAF50"; // Verde safe
-    }
-</script>
         <section class="card" style="border-left-color: #444;">
-            <h2>02. NOTE TECNICHE REPARTO CORSE</h2>
-            <ul style="color:#999; line-height: 1.8;">
-                <li>Posizionamento serbatoio: Retroscudo (Accesso Rapido).</li>
-                <li>Ubicazione Venturi: Presa d'aria frontale dinamica.</li>
-                <li>Target Termico: -15°C sulla cupola della testa.</li>
-            </ul>
+            <h2>02. SPECIFICHE TECNICHE</h2>
+            <div class="grid" style="grid-template-columns: 1fr;">
+                <p style="color:#999; margin:0;">
+                    • <strong>Cut-off:</strong> Attivazione automatica > 40 km/h.<br>
+                    • <strong>Target Termico:</strong> 95°C - 105°C in regime di massimo carico.<br>
+                    • <strong>Capacità Serbatoio:</strong> 750ml (Acqua Distillata).
+                </p>
+            </div>
         </section>
     </div>
 
     <script>
-     const s = document.getElementById('speed');
-        s.oninput = function() {
-            let v = this.value;
-            document.getElementById('v-val').innerText = v + " km/h";
+        const slider = document.getElementById('speedRange');
+        const vVal = document.getElementById('v-val');
+        const tVal = document.getElementById('t-val');
+        const cVal = document.getElementById('c-val');
+        const sVal = document.getElementById('s-val');
+
+        slider.oninput = function() {
+            let v = parseInt(this.value);
             
-            // LOGICA DI ATTIVAZIONE REALE
-            let c = 0;
+            // 1. Aggiorna Velocità
+            vVal.innerText = v + " km/h";
+
+            // 2. Calcolo Temperatura Simulata
+            // Base 60°C, sale con velocità, ma il Venturi la mitiga dopo i 40 km/h
+            let tempBase = 60 + (v * 0.6); 
+            let raffreddamento = v > 40 ? (v - 40) * 0.25 : 0;
+            let tempFinale = tempBase - raffreddamento;
+            
+            tVal.innerText = tempFinale.toFixed(0) + "°C";
+
+            // Colore Temperatura
+            if (tempFinale > 110) { tVal.style.color = "#ff5252"; } 
+            else if (tempFinale > 85) { tVal.style.color = "#FF5722"; } 
+            else { tVal.style.color = "#4CAF50"; }
+
+            // 3. Logica Consumo e Stato
             if (v > 40) {
-                // Il consumo parte solo dopo i 40 km/h
-                c = (v * 0.18).toFixed(1); 
-                document.getElementById('s-val').innerText = "NEBULIZZAZIONE";
-                document.getElementById('s-val').style.color = "#FF5722";
+                let consumo = (v * 0.18).toFixed(1);
+                cVal.innerText = consumo + " ml/min";
+                sVal.innerText = "ATTIVO (NEBULIZZAZIONE)";
+                sVal.style.color = "#FF5722";
+                sVal.style.background = "rgba(255,87,34,0.1)";
             } else {
-                c = "0.0";
-                document.getElementById('s-val').innerText = "STANDBY";
-                document.getElementById('s-val').style.color = "#4CAF50";
+                cVal.innerText = "0.0 ml/min";
+                sVal.innerText = "STANDBY";
+                sVal.style.color = "#4CAF50";
+                sVal.style.background = "rgba(76,175,80,0.1)";
             }
-            
-            document.getElementById('c-val').innerText = c + " ml/min";
-            let a = v > 40 ? (750 / c).toFixed(0) : "--";
-            document.getElementById('a-val').innerText = a + " min";
         }
     </script>
 </body>
